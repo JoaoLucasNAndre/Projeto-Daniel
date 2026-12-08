@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS oficina;
+USE oficina;
+
+CREATE TABLE IF NOT EXISTS carros (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cliente VARCHAR(100) NOT NULL,
+    marca VARCHAR(50) NOT NULL,
+    modelo VARCHAR(50) NOT NULL,
+    ano INT NOT NULL,
+    problema VARCHAR(255) NOT NULL
+);
