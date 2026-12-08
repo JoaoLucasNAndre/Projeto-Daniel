@@ -1,12 +1,14 @@
 <?php
 
-class Conexao {
+class Conexao
+{
 
     private static ?PDO $conexao = null;
 
-    public static function getConexao(): PDO {
-        
-        if(self::$conexao == null) {
+    public static function getConexao(): PDO
+    {
+
+        if (self::$conexao == null) {
             //Criar a conexão
 
             $opcoes =
@@ -23,12 +25,11 @@ class Conexao {
             self::$conexao = new PDO(
                 "mysql:host=localhost:3306;dbname=oficina",
                 "root",
-                "",
+                "0104",
                 $opcoes
             );
+        }
 
-        }    
-    
         return self::$conexao;
     }
 }

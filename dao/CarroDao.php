@@ -2,78 +2,84 @@
 require_once("util/Conexao.php");
 require_once("modelo/Carro.php");
 
-class CarroDAO {
-    public function inserir($carro) {
-        $conexao = conectar();
+class CarroDAO
+{
 
-        $cliente = mysqli_real_escape_string($conexao, $carro->getCliente());
-        $marca = mysqli_real_escape_string($conexao, $carro->getMarca());
-        $modelo = mysqli_real_escape_string($conexao, $carro->getModelo());
-        $ano = (int) $carro->getAno();
-        $problema = mysqli_real_escape_string($conexao, $carro->getProblema());
+    // Cadastra um novo carro no banco
+    public function inserir($carro)
+    {
+        $conexao = Conexao::getConexao();
 
         $sql = "INSERT INTO carros (cliente, marca, modelo, ano, problema)
-                VALUES ('$cliente', '$marca', '$modelo', $ano, '$problema')";
+                VALUES (?, ?, ?, ?, ?)";
 
-        mysqli_query($conexao, $sql);
-        mysqli_close($conexao);
+        $stmt = $conexao->prepare($sql);
+        $stmt->execute([
+            $carro->getCliente(),
+            $carro->getMarca(),
+            $carro->getModelo(),
+            (int) $carro->getAno(),
+            $carro->getProblema()
+        ]);
     }
 
-    public function listarTodos() {
-        $conexao = conectar();
-        $sql = "SELECT * FROM carros";
-        $resultado = mysqli_query($conexao, $sql);
+    // Mostra todos os carros cadastrados
+    public function listarTodos()
+    {
+        $conexao = Conexao::getConexao();
 
-        while ($dados = mysqli_fetch_assoc($resultado)) {
-            echo "ID: " . $dados["id"] . "\n";
-            echo "Cliente: " . $dados["cliente"] . "\n";
-            echo "Marca: " . $dados["marca"] . "\n";
-            echo "Modelo: " . $dados["modelo"] . "\n";
-            echo "Ano: " . $dados["ano"] . "\n";
-            echo "Problema: " . $dados["problema"] . "\n";
+        $carros = $conexao->query("SELECT * FROM carros")->fetchAll(PDO::FETCH_ASSOC);
+
+        if (empty($carros)) {
+            echo "Nenhum carro cadastrado.\n";
+            return;
+        }
+
+        foreach ($carros as $carro) {
+            $this->mostrarCarro($carro);
             echo "-------------------------\n";
         }
-
-        if (mysqli_num_rows($resultado) == 0) {
-            echo "Nenhum carro cadastrado.\n";
-        }
-
-        mysqli_close($conexao);
     }
 
-    public function buscarPorId($id) {
-        $conexao = conectar();
-        $id = (int) $id;
-        $sql = "SELECT * FROM carros WHERE id = $id";
-        $resultado = mysqli_query($conexao, $sql);
+    // Procura um carro pelo ID e mostra os dados
+    public function buscarPorId($id)
+    {
+        $conexao = Conexao::getConexao();
 
-        if (mysqli_num_rows($resultado) > 0) {
-            $dados = mysqli_fetch_assoc($resultado);
-            echo "ID: " . $dados["id"] . "\n";
-            echo "Cliente: " . $dados["cliente"] . "\n";
-            echo "Marca: " . $dados["marca"] . "\n";
-            echo "Modelo: " . $dados["modelo"] . "\n";
-            echo "Ano: " . $dados["ano"] . "\n";
-            echo "Problema: " . $dados["problema"] . "\n";
+        $stmt = $conexao->prepare("SELECT * FROM carros WHERE id = ?");
+        $stmt->execute([(int) $id]);
+        $carro = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($carro) {
+            $this->mostrarCarro($carro);
         } else {
             echo "Nenhum carro encontrado com esse ID.\n";
         }
-
-        mysqli_close($conexao);
     }
 
-    public function excluir($id) {
-        $conexao = conectar();
-        $id = (int) $id;
-        $sql = "DELETE FROM carros WHERE id = $id";
-        mysqli_query($conexao, $sql);
+    // Exclui um carro pelo ID
+    public function excluir($id)
+    {
+        $conexao = Conexao::getConexao();
 
-        if (mysqli_affected_rows($conexao) > 0) {
+        $stmt = $conexao->prepare("DELETE FROM carros WHERE id = ?");
+        $stmt->execute([(int) $id]);
+
+        if ($stmt->rowCount() > 0) {
             echo "Carro excluído com sucesso.\n";
         } else {
             echo "Nenhum carro encontrado com esse ID.\n";
         }
+    }
 
-        mysqli_close($conexao);
+    // Imprime os dados de um carro
+    private function mostrarCarro($carro)
+    {
+        echo "ID: "       . $carro["id"]       . "\n";
+        echo "Cliente: "  . $carro["cliente"]  . "\n";
+        echo "Marca: "    . $carro["marca"]    . "\n";
+        echo "Modelo: "   . $carro["modelo"]   . "\n";
+        echo "Ano: "      . $carro["ano"]      . "\n";
+        echo "Problema: " . $carro["problema"] . "\n";
     }
 }
