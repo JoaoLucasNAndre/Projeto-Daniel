@@ -22,7 +22,7 @@ class CarroDAO {
         ));
     }
 
-    public function listar() {
+    public function listarTodos() {
         $sql = "SELECT * FROM carros";
 
         $conexao = Conexao::getConexao();
